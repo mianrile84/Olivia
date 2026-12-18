@@ -1,4 +1,14 @@
 ; Instalador de Olivia — complemento independiente de Corto Suite
+; ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+;  huella · Olivia · hecha a mano por MIGUEL CODE
+;         /\_/\       I N S T A L A D O R   D E   O L I V I A
+;        ( -.- )      complemento de Corto Suite
+;         > ^ <       MIGUEL CODE - Miguel Angel Rincon Leon - @mianrile
+;        /|###|\      the empire - 2026
+;       (_|###|_)~>
+;  Miguel Ángel Rincón León · @mianrile · mianrile.com
+;  concepto y personaje: Miguel Rincón · the empire Labs · Bogotá, 2026
+; ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ; Un producto de the empire
 Unicode true
 !include "MUI2.nsh"
@@ -26,7 +36,7 @@ VIAddVersionKey "ProductName" "Olivia"
 VIAddVersionKey "CompanyName" "the empire"
 VIAddVersionKey "FileDescription" "Instalador de Olivia (complemento de Corto Suite)"
 VIAddVersionKey "FileVersion" "${VERSION}"
-VIAddVersionKey "LegalCopyright" "© 2026 the empire. Todos los derechos reservados."
+VIAddVersionKey "LegalCopyright" "© 2026 Miguel Rincón y the empire. Código abierto AGPL-3.0."
 
 !define MUI_ICON "..\olivia.ico"
 !define MUI_UNICON "..\olivia.ico"

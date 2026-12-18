@@ -1,24 +1,38 @@
 # Licencia de Olivia
 
-**© 2026 the empire. Todos los derechos reservados.**
+Olivia es **código abierto**. Tiene dos licencias, una para el código y otra para el arte.
 
-Olivia (el código, el instalador, la documentación, el nombre, el personaje de Olivia y sus ilustraciones)
-es propiedad de the empire.
+## 1. El código: GNU AGPL versión 3
 
-Este repositorio es **privado** y está en etapa de **desarrollo y pruebas internas**. No se concede ninguna
-licencia ni permiso de uso. En particular, sin autorización previa y por escrito de the empire **no está
-permitido**:
+Copyright © 2026 Miguel Ángel Rincón León (MIGUEL CODE) y the empire.
 
-- usar, ejecutar o instalar el programa fuera de las pruebas autorizadas;
-- copiar, modificar, adaptar o crear obras derivadas del código o de las ilustraciones;
-- distribuir, publicar, vender, sublicenciar o compartir el código, los ejecutables o el personaje.
+Todo el código, el instalador y las pruebas se publican bajo la licencia
+**GNU Affero General Public License, versión 3** (AGPL-3.0). El texto oficial completo está en [LICENSE](LICENSE).
 
-El acceso a este repositorio no transfiere ningún derecho. Quien tenga acceso lo hace bajo su propia
-responsabilidad y con el compromiso de mantenerlo en reserva.
+En palabras simples:
 
-El software se entrega **tal cual**, sin garantías de ningún tipo. the empire no responde por daños o pérdidas
-que se deriven de su uso durante las pruebas.
+- Cualquiera puede usar Olivia, estudiar el código, cambiarlo y compartirlo, gratis.
+- Quien reparta una versión modificada tiene que publicar su código bajo esta misma licencia.
+- El programa se entrega **tal cual**, sin garantías de ningún tipo (secciones 15 y 16 de la licencia).
 
-Los componentes de terceros que Olivia usa conservan sus propias licencias: ver [TERCEROS.md](TERCEROS.md).
+### Condición adicional: las huellas del autor (sección 7, letra b, de la AGPL)
 
-Contacto: theempire.tech
+El código lleva «huellas»: ilustraciones de Olivia en ASCII y marcas `ᓚᘏᗢ` con el nombre del autor,
+**MIGUEL CODE · Miguel Ángel Rincón León · @mianrile**, en varios archivos.
+La sección 7(b) de la AGPL permite exigir que se conserven los avisos de autoría.
+Con base en ella, **quien copie o modifique este código debe conservar esas huellas y la mención del autor**
+en los archivos donde estén.
+Puede agregar las suyas al lado.
+
+## 2. El nombre «Olivia» y las ilustraciones de la gata: CC BY 4.0
+
+El personaje de Olivia, sus ilustraciones (carpeta `assets/` e imágenes de `instalador/`) y el nombre
+se publican bajo **Creative Commons Atribución 4.0 Internacional** (CC BY 4.0). El texto completo está en
+[LICENSE-ARTE.txt](LICENSE-ARTE.txt).
+
+Se pueden usar, adaptar y compartir libremente, **siempre que se mencione al autor**, por ejemplo:
+
+> Olivia — personaje e ilustraciones de Miguel Ángel Rincón León (MIGUEL CODE · @mianrile) · the empire
+
+Las tipografías incluidas (Zen Kaku Gothic, Shippori Mincho, Great Vibes, Allura) y los datos de OCR conservan
+sus propias licencias: ver [TERCEROS.md](TERCEROS.md).

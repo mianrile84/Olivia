@@ -1,4 +1,16 @@
 # -*- coding: utf-8 -*-
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#  huella · Olivia · hecha a mano por MIGUEL CODE
+#                        z Z
+#                   z  Z
+#              /\_/\                   C O M P R E S O R
+#             ( -.- )___               Olivia se hace bolita y el PDF también
+#            /  ▓▓▓▓▓▓▓ \__
+#           (_ ▓▓▓▓▓▓▓▓▓___)>          MIGUEL CODE
+#         ___[ PDF ][ PDF ]___         Miguel Ángel Rincón León · @mianrile
+#  Miguel Ángel Rincón León · @mianrile · mianrile.com
+#  concepto y personaje: Miguel Rincón · the empire Labs · Bogotá, 2026
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 """
 Reducción de peso de PDF sin tocar el contenido.
 

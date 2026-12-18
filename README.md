@@ -7,9 +7,10 @@
 <p align="center"><b>Tus páginas, en orden.</b><br>
 Complemento independiente de Corto Suite · un producto de the empire</p>
 
-> **🔒 Repositorio privado — en pruebas.**
-> Este código es propiedad de the empire y está aquí solo para desarrollo y pruebas internas.
-> No está publicado ni autorizado para uso, copia o distribución. Ver [LICENCIA.md](LICENCIA.md).
+> **Código abierto.** El código está bajo AGPL-3.0; el personaje y las ilustraciones, bajo CC BY 4.0
+> (libres, mencionando al autor). Ver [LICENCIA.md](LICENCIA.md).
+>
+> **Descargar:** la última versión está en [Releases](../../releases), dentro de un `.zip`.
 
 ---
 
@@ -58,15 +59,13 @@ version.txt          Datos de versión del .exe
 
 En Windows 10 u 11 de 64 bits, con Python 3.12:
 
-1. Instalar lo necesario (versiones con las que se probó):
-   ```
-   pip install pymupdf==2.2 pyside6-essentials==6.12.1 pyinstaller==6.22.3 mammoth==1.13.1 openpyxl==3.1.5 pillow==13.0.0 pyhanko==0.38.2 pyhanko-certvalidator==0.33.1 tzdata
-   ```
+1. Instalar lo necesario (versiones con las que se probó): `pip install -r requirements.txt`
 2. Probar sin compilar: `python olivia_pdf.py`
 3. Armar el programa: `pyinstaller --noconfirm --clean "Olivia PDF.spec"` → queda en `dist\Olivia PDF.exe`
 4. Armar el instalador (NSIS 3): `makensis instalador\olivia.nsi` → `Instalar Olivia 2.3.exe`
 
-Los ejecutables no se guardan en el repositorio (pesan mucho); se arman con los pasos de arriba.
+Los ejecutables no se guardan en el repositorio (pesan mucho). GitHub los arma solo con cada cambio
+(ver `.github/workflows/compilar.yml`). Al publicar una versión con una etiqueta `v…`, los sube a Releases en `.zip`.
 
 **Prueba rápida del .exe sin abrir ventanas** (PowerShell):
 ```powershell
@@ -84,6 +83,21 @@ Al instalarse, Olivia se registra en
 `C:\ProgramData\the empire\Corto Suite\complementos\olivia.json`, con el ejecutable, el proceso, las imágenes para
 la barra, los tipos de archivo que abre y el orden. Al desinstalarla, ambos se borran.
 
+## Política de firma de código
+
+Los programas de Windows que se publican en Releases se compilan desde este repositorio con GitHub Actions.
+La firma de código es gratuita, la provee [SignPath.io](https://about.signpath.io) y el certificado lo emite
+[SignPath Foundation](https://signpath.org).
+
+- **Autor y aprobador de las versiones:** Miguel Ángel Rincón León ([@mianrile84](https://github.com/mianrile84)).
+- **Privacidad:** Olivia no envía información a ninguna parte. No se conecta a internet, no tiene cuentas
+  y no recoge datos de uso. Todo pasa en el equipo de quien la usa.
+
+## Las huellas
+
+En varios archivos del código hay dibujos de Olivia en ASCII y marcas `ᓚᘏᗢ` con la firma del autor.
+Son parte de la obra: la licencia pide conservarlas (ver [LICENCIA.md](LICENCIA.md)).
+
 ## Palabras que aparecen aquí
 
 - **Repositorio:** la carpeta del proyecto guardada en GitHub, con todo su historial de cambios.
@@ -92,8 +106,12 @@ la barra, los tipos de archivo que abre y el orden. Al desinstalarla, ambos se b
 - **PDF/A:** versión de PDF pensada para guardar documentos durante muchos años.
 - **WIA:** la forma estándar en que Windows habla con escáneres.
 - **Firma digital:** sello matemático sobre el documento; si cambia una letra, deja de coincidir.
+- **Firma de código:** el mismo sello, pero sobre el programa: Windows muestra quién lo publicó y que nadie lo alteró.
+- **AGPL / CC BY:** licencias abiertas. La primera es para el código; la segunda, para el arte y exige mencionar al autor.
+- **Release:** una versión publicada en GitHub, con sus archivos para descargar.
 
 ---
 
-<p align="center">© 2026 the empire · Todos los derechos reservados<br>
-Concepto: Miguel Rincón · Desarrollo: the empire Labs</p>
+<p align="center">ᓚᘏᗢ<br>
+Olivia · hecha a mano por <b>MIGUEL CODE</b> · Miguel Ángel Rincón León · @mianrile<br>
+© 2026 · código AGPL-3.0 · arte CC BY 4.0 · un producto de the empire</p>

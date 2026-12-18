@@ -1,4 +1,17 @@
 # -*- coding: utf-8 -*-
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#  huella · Olivia · hecha a mano por MIGUEL CODE
+#                                    |
+#               /\_/\        ✿       |        F I R M A S
+#              ( ◒_◒ )  ______      _|_       mi firma, mi PIN, mi certificado
+#            __/ >▾< \_/     /======| |======
+#           / ▓▓▓▓▓▓▓▓▓▓▓▓▓▓/       |_|       una kunoichi no deja huellas…
+#          |  ▓▓▓▓ ✿ ▓▓▓▓  |                  …salvo esta:
+#           \ ▓▓▓▓▓▓▓▓▓▓▓▓ /
+#            (__)      (__)                   MIGUEL CODE · Miguel Ángel Rincón León · @mianrile
+#  Miguel Ángel Rincón León · @mianrile · mianrile.com
+#  concepto y personaje: Miguel Rincón · the empire Labs · Bogotá, 2026
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 """
 Olivia 2.2 — firmas electrónicas (sin interfaz).
 
@@ -171,6 +184,7 @@ def info_certificado(der):
 # ---------------------------------------------------------------------------
 # Almacén y sesión
 # ---------------------------------------------------------------------------
+# ᓚᘏᗢ  la caja fuerte · huella de MIGUEL CODE (Miguel Ángel Rincón León · @mianrile)
 class Almacen:
     def __init__(self, carpeta=None):
         self.carpeta = carpeta or carpeta_por_defecto()

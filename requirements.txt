@@ -1,0 +1,11 @@
+# Lo que Olivia necesita para compilarse en Windows (Python 3.12)
+PySide6-Essentials==6.12.1
+pymupdf==2.2
+pillow==13.0.0
+mammoth==1.13.1
+openpyxl==3.1.5
+pyhanko==0.38.2
+pyhanko-certvalidator==0.33.1
+cryptography==51.0.1
+tzdata==2026.6
+pyinstaller==6.22.3

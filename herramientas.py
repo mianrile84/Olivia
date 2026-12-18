@@ -1,4 +1,18 @@
 # -*- coding: utf-8 -*-
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#  huella · Olivia · hecha a mano por MIGUEL CODE
+#               /\_/\
+#              ( ◒.◒ )          herramientas de Olivia
+#               > ▾ <           recortar · numerar · unir · comparar · OCR · tachar · PDF/A
+#             _/ ▓▓▓ \_
+#            / ▓▓▓▓▓▓▓ \        MIGUEL CODE
+#           |  ▓▓   ▓▓  |       Miguel Ángel Rincón León · @mianrile
+#           |  ▓▓▓▓▓▓▓  | /\    the empire · 2026
+#            \__(_)(_)_/_/  >
+#                             ˇ   ← la cola: corta, en punta, como la de verdad
+#  Miguel Ángel Rincón León · @mianrile · mianrile.com
+#  concepto y personaje: Miguel Rincón · the empire Labs · Bogotá, 2026
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 """
 Olivia 2.1 — motor de las herramientas nuevas (sin interfaz).
 
@@ -1296,6 +1310,7 @@ def _paginas_con_fuentes(doc, xrefs):
     return sorted(out)
 
 
+# ᓚᘏᗢ  papeles para guardar cien años · huella de MIGUEL CODE (Miguel Ángel Rincón León · @mianrile)
 def a_pdfa(data, titulo="", autor_="", progreso=None):
     """Convierte a PDF/A-2b (archivo a largo plazo). Devuelve (bytes, informe, avisos)."""
     informe, avisos = [], []

@@ -1,3 +1,12 @@
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#  huella · Olivia · hecha a mano por MIGUEL CODE
+#           /\_/\
+#          ( ◒.◒ )__      Olivia revisa que todo funcione
+#           > ▾ <  (o)    MIGUEL CODE · Miguel Ángel Rincón León · @mianrile
+#                   \
+#  Miguel Ángel Rincón León · @mianrile · mianrile.com
+#  concepto y personaje: Miguel Rincón · the empire Labs · Bogotá, 2026
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Interfaz de firmas (Olivia 2.2) con la ventana real
 import os, sys, shutil, subprocess, time
 os.environ['QT_QPA_PLATFORM'] = 'offscreen'

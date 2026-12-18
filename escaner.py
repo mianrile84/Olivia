@@ -1,4 +1,16 @@
 # -*- coding: utf-8 -*-
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#  huella · Olivia · hecha a mano por MIGUEL CODE
+#           ✿                  ___       E S C A N E R
+#              .-.  .-.       |   |      lo que pones en el vidrio, Olivia lo trae
+#             (   )(   )   ___|___|___
+#          .-. '-'  '-' .-.  (◒  ◒)      (vigila que no levantes la tapa)
+#         (   )  .---. (   )  ) ▾ (
+#          '-'  (     ) '-'  (▓▓▓▓▓)     MIGUEL CODE
+#                '---'                   Miguel Ángel Rincón León · @mianrile · 2026
+#  Miguel Ángel Rincón León · @mianrile · mianrile.com
+#  concepto y personaje: Miguel Rincón · the empire Labs · Bogotá, 2026
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 """
 Olivia 2.3 — escanear (sin interfaz).
 
@@ -221,6 +233,7 @@ def listar():
     return out
 
 
+# ᓚᘏᗢ  pon la hoja boca abajo · huella de MIGUEL CODE (Miguel Ángel Rincón León · @mianrile)
 def escanear(escaner_id, dpi=300, modo="color", area_mm=None, brillo=0, contraste=0, progreso_windows=True):
     """Escanea una vez. area_mm = (x, y, ancho, alto) desde la esquina del vidrio, o None = todo.
     Devuelve (imagen PIL, info dict). La imagen ya viene en el modo pedido."""

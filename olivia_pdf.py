@@ -1,4 +1,21 @@
 # -*- coding: utf-8 -*-
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#  huella · Olivia · hecha a mano por MIGUEL CODE
+#                     /\               /\
+#                    /  \_____________/  \
+#                   /                     \         ┌────────────────────────────────────────┐
+#                  |    ___         ___    |        │  O L I V I A                           │
+#                  |   (_◒_)       (_◒_)   |        │  tus páginas, en orden                 │
+#                  |          ▾            |        │                                        │
+#                   \   =    \_/\_/    =  /         │  hecha a mano por M I G U E L  C O D E │
+#            ✿       '.__________________.'         │  Miguel Ángel Rincón León · @mianrile  │
+#                     /▓▓▓▓▓▓|    |▓▓▓▓▓▓\          │  the empire Labs · Bogotá · 2026       │
+#           ❀        /▓▓▓▓▓▓▓|    |▓▓▓▓▓▓▓\         └────────────────────────────────────────┘
+#                   (▓▓▓▓▓▓▓▓'----'▓▓▓▓▓▓▓▓)
+#                    \__/  \______/  \__/          «no me mires así, solo ordeno tus PDF»
+#  Miguel Ángel Rincón León · @mianrile · mianrile.com
+#  concepto y personaje: Miguel Rincón · the empire Labs · Bogotá, 2026
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 """
 Olivia — organizador de páginas PDF para Windows.
 Complemento independiente de Corto Suite. Un producto de the empire.
@@ -40,9 +57,11 @@ from PySide6.QtWidgets import (QGraphicsOpacityEffect, QGraphicsDropShadowEffect
 
 APP_NAME = "Olivia"
 APP_VERSION = "2.3"
+__autor__ = "Miguel Ángel Rincón León (MIGUEL CODE · @mianrile) · the empire"
+__huella__ = "ᓚᘏᗢ Olivia · concepto, personaje y dirección: Miguel Rincón · the empire Labs · 2026"
 COMPANY = "the empire"
-COPYRIGHT = "© 2026 the empire · Todos los derechos reservados"
-FOOTER = "Olivia · complemento de Corto Suite  ·  un producto de the empire  ·  © 2026 Todos los derechos reservados"
+COPYRIGHT = "© 2026 Miguel Rincón · the empire · código abierto (AGPL-3.0)"
+FOOTER = "Olivia · complemento de Corto Suite  ·  un producto de the empire  ·  © 2026 · código abierto"
 TAGLINE = "Tus páginas, en orden."
 
 # Paleta: rosa pastel, lavanda y un toque dorado
@@ -1798,6 +1817,7 @@ class CompareView(QLabel):
         self.setPixmap(pm)
 
 
+# ᓚᘏᗢ  ojo de gata: encuentra las diferencias · huella de MIGUEL CODE (Miguel Ángel Rincón León · @mianrile)
 class CompareWindow(FadeDialog):
     ROJO, VERDE, ORO = "#C2412D", "#2E8B57", "#B0863A"
 
@@ -2019,6 +2039,7 @@ HERRAMIENTAS_EDICION = [
 ]
 
 
+# ᓚᘏᗢ  lápiz en mano · huella de MIGUEL CODE (Miguel Ángel Rincón León · @mianrile)
 class EditBar(QFrame):
     """Barra de herramientas de edición que aparece sobre la página."""
     def __init__(self, viewer):
@@ -3675,6 +3696,7 @@ class PinDialog(FadeDialog):
             QTimer.singleShot(0, self.main.manage_signatures)
 
 
+# ᓚᘏᗢ  tus firmas, bajo llave · huella de MIGUEL CODE (Miguel Ángel Rincón León · @mianrile)
 class MisFirmasDialog(FadeDialog):
     """Administrador de firmas. En modo «elegir» devuelve la firma con la que se va a firmar."""
     def __init__(self, main, sesion, elegir=False):
@@ -4189,6 +4211,7 @@ class VistaPrevia(QLabel):
         p.end()
 
 
+# ᓚᘏᗢ  lo que trae el escáner · huella de MIGUEL CODE (Miguel Ángel Rincón León · @mianrile)
 class EscanerDialog(FadeDialog):
     """Escanear: ajustes, vista previa, varias páginas y a dónde va el resultado."""
     DESTINOS = [("nuevo", "Abrir en Olivia como documento nuevo"),
@@ -6150,6 +6173,7 @@ QTextEdit:focus {{ border-color: {PINK}; }}
 """
 
 
+# ᓚᘏᗢ  la ventana de Olivia · huella de MIGUEL CODE (Miguel Ángel Rincón León · @mianrile)
 class MainWindow(Escaneo23, Firmas22, Main21, QMainWindow):
     def __init__(self):
         super().__init__()
@@ -7389,6 +7413,7 @@ def _watch_inbox(w):
     poll.start(1500)
 
 
+# ᓚᘏᗢ  aquí despierta Olivia · huella de MIGUEL CODE (Miguel Ángel Rincón León · @mianrile)
 def main():
     if sys.platform.startswith("win"):
         try:

@@ -1,3 +1,12 @@
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#  huella · Olivia · hecha a mano por MIGUEL CODE
+#           /\_/\
+#          ( ◒.◒ )__      Olivia revisa que todo funcione
+#           > ▾ <  (o)    MIGUEL CODE · Miguel Ángel Rincón León · @mianrile
+#                   \
+#  Miguel Ángel Rincón León · @mianrile · mianrile.com
+#  concepto y personaje: Miguel Rincón · the empire Labs · Bogotá, 2026
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Batería del motor de firmas (Olivia 2.2)
 import os, sys, shutil, subprocess, io, time
 sys.path.insert(0, '/home/claude/olivia')

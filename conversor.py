@@ -1,4 +1,14 @@
 # -*- coding: utf-8 -*-
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#  huella · Olivia · hecha a mano por MIGUEL CODE
+#              /\_/\
+#             ( ◒_◒ )   «¿otra vez un Word?»
+#             /  ▓  \
+#            (_▓_▓_▓_)  C O N V E R S O R · Word y Excel a PDF
+#                        MIGUEL CODE · Miguel Ángel Rincón León · @mianrile · the empire
+#  Miguel Ángel Rincón León · @mianrile · mianrile.com
+#  concepto y personaje: Miguel Rincón · the empire Labs · Bogotá, 2026
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 """
 Conversión de Word y Excel a PDF, sin editar el contenido.
 

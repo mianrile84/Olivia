@@ -1,4 +1,12 @@
 # -*- mode: python ; coding: utf-8 -*-
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#  huella · Olivia · hecha a mano por MIGUEL CODE
+#         /\_/\    receta para armar a Olivia (PyInstaller)
+#        ( ◒.◒ )   MIGUEL CODE · Miguel Ángel Rincón León · @mianrile · 2026
+#         > ▾ <
+#  Miguel Ángel Rincón León · @mianrile · mianrile.com
+#  concepto y personaje: Miguel Rincón · the empire Labs · Bogotá, 2026
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Compilación:  pyinstaller --noconfirm --clean "Olivia PDF.spec"
 
 from PyInstaller.utils.hooks import collect_submodules, collect_data_files, copy_metadata
