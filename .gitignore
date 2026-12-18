@@ -1,0 +1,22 @@
+# Ejecutables y compilación (se arman con los pasos del README)
+dist/
+build/
+*.exe
+*.zip
+__pycache__/
+*.pyc
+*.tmp
+# Salidas de las pruebas
+salida*/
+shots*/
+*.log
+# Datos personales: nunca deben subir (firmas, certificados)
+firmas/
+*.olv
+*.cer
+*.p12
+*.pfx
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini

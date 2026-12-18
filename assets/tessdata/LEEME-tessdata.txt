@@ -1,0 +1,3 @@
+Datos de reconocimiento de texto (OCR) en espanol (spa) e ingles (eng), version «fast» del proyecto Tesseract OCR
+(github.com/tesseract-ocr/tessdata_fast). Licencia Apache 2.0.
+Olivia los usa a traves del motor Tesseract que trae PyMuPDF; todo ocurre en el equipo, sin internet.
