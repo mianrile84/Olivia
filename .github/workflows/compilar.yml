@@ -39,7 +39,8 @@ jobs:
       - name: Empaquetar en .zip
         shell: pwsh
         run: |
-          $v = (Get-Content version.txt).Trim()
+          $v = (Select-String -Path instalador/olivia.nsi -Pattern '!define VERSION "([^"]+)"').Matches[0].Groups[1].Value
+          "VERSION=$v" | Out-File -Append $env:GITHUB_ENV
           $short = ($v -split '\.')[0..1] -join '.'
           New-Item -ItemType Directory -Force salida | Out-Null
           Compress-Archive -Path "Instalar Olivia $short.exe" -DestinationPath "salida/Olivia $short - instalador.zip"
@@ -55,8 +56,12 @@ jobs:
             dist/Olivia PDF.exe
             salida/*.zip
 
-      - name: Publicar versión
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: salida/*.zip
+      - name: Publicar versión (si es nueva)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view "v$env:VERSION" 2>$null
+          if ($LASTEXITCODE -eq 0) { "La versión v$env:VERSION ya está publicada."; exit 0 }
+          gh release create "v$env:VERSION" (Get-ChildItem salida/*.zip).FullName --target $env:GITHUB_SHA --title "Olivia $env:VERSION" --notes-file NOTAS-VERSION.md

@@ -5,7 +5,7 @@ VSVersionInfo(
     StringStruct('FileDescription', 'Olivia - organizador y editor de PDF (complemento de Corto Suite)'),
     StringStruct('FileVersion', '2.3.0'),
     StringStruct('InternalName', 'Olivia'),
-    StringStruct('LegalCopyright', '© 2026 the empire. Todos los derechos reservados.'),
+    StringStruct('LegalCopyright', '© 2026 Miguel Rincón y the empire. Código abierto AGPL-3.0.'),
     StringStruct('OriginalFilename', 'Olivia PDF.exe'),
     StringStruct('ProductName', 'Olivia'),
     StringStruct('ProductVersion', '2.3.0')])]),
