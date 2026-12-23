@@ -19,12 +19,12 @@ Unicode true
 !define APPNAME "Olivia"
 !define APPFULL "Olivia PDF"
 !define COMPANY "the empire"
-!define VERSION "2.4.0"
+!define VERSION "2.4.1"
 !define EXE "Olivia PDF.exe"
 !define REGKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\OliviaPDF"
 
 Name "${APPNAME} ${VERSION}"
-OutFile "..\Instalar Olivia 2.4.exe"
+OutFile "..\Instalar Olivia 2.4.1.exe"
 InstallDir "$PROGRAMFILES64\the empire\Olivia"
 InstallDirRegKey HKLM "Software\the empire\Olivia" "Ruta"
 RequestExecutionLevel admin

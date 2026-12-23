@@ -58,7 +58,7 @@ from PySide6.QtWidgets import (QGraphicsOpacityEffect, QGraphicsDropShadowEffect
     QGridLayout, QTextEdit)
 
 APP_NAME = "Olivia"
-APP_VERSION = "2.4"
+APP_VERSION = "2.4.1"
 __autor__ = "Miguel Ángel Rincón León (MIGUEL CODE · @mianrile) · the empire"
 __huella__ = "ᓚᘏᗢ Olivia · concepto, personaje y dirección: Miguel Rincón · the empire Labs · 2026"
 COMPANY = "the empire"
@@ -86,7 +86,7 @@ THEME = "claro"
 globals().update(THEMES[THEME])
 
 RENDER_W = 280          # ancho al que se dibujan las miniaturas (px)
-UNDO_LIMIT = 25
+UNDO_LIMIT = 50
 UNDO_MAX_BYTES = 400 * 1024 * 1024
 MIME_PAGES = "application/x-olivia-pdf-pages"
 TEMP_DIR = os.path.join(tempfile.gettempdir(), "OliviaPDF")
@@ -5121,6 +5121,44 @@ class Revista24:
 
 
 class PageViewer(Viewer21, QFrame):
+    def _boton_historia(self, rehacer):
+        b = QToolButton()
+        b.setObjectName("historyBtn")
+        b.setCursor(Qt.PointingHandCursor)
+        b.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+        b.setIcon(make_icon("redo" if rehacer else "undo"))
+        b.setIconSize(QSize(18, 18))
+        b.setText(" Rehacer" if rehacer else " Deshacer")
+        b.setToolTip("Volver a aplicar lo deshecho (Ctrl+Y)" if rehacer else "Deshacer el último cambio (Ctrl+Z)")
+        b.clicked.connect(lambda: self.tab.redo() if rehacer else self.tab.undo())
+        m = QMenu(b)
+        m.aboutToShow.connect(lambda: self._llenar_historia(m, rehacer))
+        b.setMenu(m)
+        b.setPopupMode(QToolButton.MenuButtonPopup)
+        b.setEnabled(False)
+        return b
+
+    def _llenar_historia(self, menu, rehacer):
+        menu.clear()
+        t = self.tab
+        pila = t.redo_stack if rehacer else t.undo_stack
+        titulo = menu.addAction("Rehacer hasta…" if rehacer else "Deshacer hasta…  (lo más reciente arriba)")
+        titulo.setEnabled(False)
+        for i, (label, _) in enumerate(reversed(pila)):
+            a = menu.addAction(f"{i + 1}.  {label}")
+
+            def hacer(_=False, n=i + 1):
+                for _k in range(n):
+                    t.redo() if rehacer else t.undo()
+            a.triggered.connect(hacer)
+
+    def actualizar_historia(self):
+        t = self.tab
+        self.undo_btn.setEnabled(bool(t.undo_stack))
+        self.redo_btn.setEnabled(bool(t.redo_stack))
+        self.undo_btn.setToolTip(f"Deshacer: {t.undo_stack[-1][0]} (Ctrl+Z)" if t.undo_stack else "Nada para deshacer")
+        self.redo_btn.setToolTip(f"Rehacer: {t.redo_stack[-1][0]} (Ctrl+Y)" if t.redo_stack else "Nada para rehacer")
+
     def __init__(self, tab):
         super().__init__()
         self.tab = tab
@@ -5154,6 +5192,12 @@ class PageViewer(Viewer21, QFrame):
         bar.addWidget(self.prev_btn)
         bar.addWidget(self.info)
         bar.addWidget(self.next_btn)
+        # ᓚᘏᗢ  me equivoqué / no, estaba bien · huella de MIGUEL CODE (Miguel Ángel Rincón León · @mianrile)
+        bar.addSpacing(18)
+        self.undo_btn = self._boton_historia(rehacer=False)
+        self.redo_btn = self._boton_historia(rehacer=True)
+        bar.addWidget(self.undo_btn)
+        bar.addWidget(self.redo_btn)
         bar.addStretch()
         bar.addWidget(self.fit_btn)
         bar.addSpacing(8)
@@ -6417,6 +6461,12 @@ comentarios, dibujar, poner recuadros o texto nuevo, corregir una línea de text
 no solo los tapa.</li>
 <li><b>Guardar ▸ Guardar como PDF/A:</b> la versión para conservar documentos a largo plazo.</li>
 </ul>
+<h3 style="color:{PINK_DARK}">Deshacer y rehacer</h3>
+<ul>
+<li>Junto a «Página N de M» están <b>Deshacer</b> (Ctrl+Z) y <b>Rehacer</b> (Ctrl+Y). Sirven para borrar, mover,
+girar, insertar, editar y todo lo demás. Su flechita muestra el historial: eliges un paso y Olivia vuelve hasta ahí.
+Guarda hasta 50 pasos por documento mientras está abierto.</li>
+</ul>
 <h3 style="color:{PINK_DARK}">Revista web (2.4)</h3>
 <ul>
 <li><b>Convertir ▸ Exportar como revista web</b> (también en Guardar ▸): convierte el documento en una revista para
@@ -6476,6 +6526,10 @@ QToolBar QToolButton:disabled {{ color: {DISABLED}; }}
 QToolBar[compact="true"] QToolButton {{ min-width: 0px; padding: 7px; }}
 QToolBar QToolButton#exportBtn {{ background: {PRIMARY}; color: #FFFFFF; font-weight: 700; padding: 5px 14px; border-bottom: 3px solid {PINK}; }}
 QToolBar QToolButton#exportBtn:hover {{ background: {PRIMARY_HOVER}; }}
+QToolButton#historyBtn {{ background: transparent; border: 1px solid {BORDER}; border-radius: 8px; padding: 4px 22px 4px 8px; color: {INK}; font-weight: 600; }}
+QToolButton#historyBtn:hover {{ border-color: {PINK}; background: {HOVER}; }}
+QToolButton#historyBtn:disabled {{ color: {DISABLED}; border-color: {HOVER}; }}
+QToolButton#historyBtn::menu-button {{ border: 0; width: 18px; }}
 QToolBar QToolButton#exportBtn:disabled {{ background: {HOVER}; color: {DISABLED}; border-bottom-color: {HOVER}; }}
 QToolBar::separator {{ background: {LINE}; width: 1px; margin: 10px 6px; }}
 QLineEdit {{ border: 1px solid {BORDER}; border-radius: 6px; padding: 6px 10px; background: {WASHI}; color: {INK}; selection-background-color: {PINK}; }}
@@ -6615,7 +6669,7 @@ class MainWindow(Revista24, Escaneo23, Firmas22, Main21, QMainWindow):
                              "Guardar con otro nombre (el original queda igual)")
         self.a_undo = act("Deshacer", "undo", c(lambda t: t.undo()), "Ctrl+Z", "Deshacer el último cambio")
         self.a_redo = act("Rehacer", "redo", c(lambda t: t.redo()), "Ctrl+Y", "Volver a aplicar lo deshecho")
-        self.a_export = act("Exportar selección", "export", c(lambda t: t.export_selection()), "Ctrl+E",
+        self.a_export = act("Exportar selección", "export", c(lambda t: t.export_selection()), None,
                             "Guardar las páginas seleccionadas como un PDF aparte, con el nombre que quieras",
                             color="white")
         self.a_rotate = act("Girar", "rotate", c(lambda t: t.rotate(90)), "Ctrl+R",
@@ -6747,6 +6801,7 @@ class MainWindow(Revista24, Escaneo23, Firmas22, Main21, QMainWindow):
         tb.addSeparator()
         tb.addAction(self.a_export)
         self.export_btn = tb.widgetForAction(self.a_export)
+        QShortcut(QKeySequence("Ctrl+E"), self, lambda: self.a_export.isEnabled() and self.a_export.trigger())
         self.export_btn.setObjectName("exportBtn")
         self.export_btn.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
         self.export_btn.setMinimumWidth(176)
@@ -6849,7 +6904,8 @@ class MainWindow(Revista24, Escaneo23, Firmas22, Main21, QMainWindow):
                 if b is self.export_btn:
                     continue
                 b.setToolButtonStyle(Qt.ToolButtonIconOnly if compact else Qt.ToolButtonTextUnderIcon)
-            self.export_btn.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+            # en pantallas angostas el mismo botón ya está grande abajo a la izquierda
+            self.a_export.setVisible(not compact)
             self.toolbar.setProperty("compact", compact)
             self.toolbar.style().unpolish(self.toolbar)
             self.toolbar.style().polish(self.toolbar)
@@ -7042,6 +7098,8 @@ class MainWindow(Revista24, Escaneo23, Firmas22, Main21, QMainWindow):
         self.a_save_as.setEnabled(has)
         self.a_undo.setEnabled(has and bool(t.undo_stack))
         self.a_redo.setEnabled(has and bool(t.redo_stack))
+        if has:
+            t.viewer.actualizar_historia()
         for a in (self.a_rotate, self.a_delete, self.a_rotate_left, self.a_export, self.a_copy, self.a_cut, self.a_send):
             a.setEnabled(sel > 0)
         self.a_paste.setEnabled(bool(self.page_clipboard))

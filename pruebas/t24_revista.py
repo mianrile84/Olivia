@@ -220,6 +220,31 @@ P.RevistaDialog.exec = lambda self: (self.show(), pump(10), self.grab().save(os.
 w.tabs.setCurrentIndex(0); pump(); w.export_magazine(); pump()
 w.toggle_theme(); pump(10)
 
+# ---------------- deshacer y rehacer a la vista
+w.open_paths([REV]); pump(40)
+t = w.cur
+v = t.viewer
+n0 = t.doc.page_count
+ok('Deshacer y Rehacer a la vista junto a la página', v.undo_btn.isVisible() and v.redo_btn.isVisible()
+   and 'Deshacer' in v.undo_btn.text() and 'Rehacer' in v.redo_btn.text())
+ok('sin cambios, Deshacer y Rehacer están apagados', not v.undo_btn.isEnabled() and not v.redo_btn.isEnabled())
+t.delete_rows([3]); pump()
+t.move_pages([0], 5); pump()
+t.delete_rows([0]); pump()
+pasos = len(t.undo_stack)
+ok('borrar y mover quedan en el historial', pasos >= 2 and v.undo_btn.isEnabled(), str([l for l, _ in t.undo_stack]))
+v.undo_btn.click(); pump()
+ok('Deshacer devuelve la página borrada', t.doc.page_count == n0 - 1 and v.redo_btn.isEnabled())
+v.redo_btn.click(); pump()
+ok('Rehacer vuelve a aplicar el cambio', t.doc.page_count == n0 - 2)
+m = v.undo_btn.menu(); v._llenar_historia(m, False)
+acts = [a for a in m.actions() if a.isEnabled()]
+ok('la flechita muestra el historial de pasos', len(acts) == len(t.undo_stack), str([a.text() for a in acts]))
+acts[-1].trigger(); pump()
+ok('elegir un paso viejo deshace todo hasta ahí', t.doc.page_count == n0 and not t.undo_stack and len(t.redo_stack) == pasos)
+v.grab().save(os.path.join(SHOTS, 'd_historia.png'))
+w.close_tab(w.tabs.currentIndex()) if hasattr(w, 'close_tab') else None; pump()
+
 # ---------------- la revista en un navegador
 CARPETA_UI = lista_res = None
 CARPETA_UI = os.path.join(OUT, 'ui')
@@ -228,6 +253,10 @@ http.server.SimpleHTTPRequestHandler.log_message = lambda *a: None
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 BASE = f'http://127.0.0.1:{srv.server_address[1]}/revista-prueba/'
+on = RV.opciones_base('Proceso de Retención y Expansión de Cuentas CREP v1 · versión extendida para comité directivo')
+on['acento'] = '#000000'
+RV.exportar(data, CARPETA_UI, 'negro', on, pdf_descarga=data)
+BASE_NEGRO = f'http://127.0.0.1:{srv.server_address[1]}/negro/'
 
 
 async def navegador():
@@ -256,6 +285,16 @@ async def navegador():
         e = await pg.evaluate('OliviaRevista.estado()')
         ok('escritorio: el enlace interno lleva a la página 8', 7 in e['paginas'], str(e['paginas']))
         ok('escritorio: la dirección guarda la página (#p=)', '#p=8' in pg.url, pg.url)
+        ok('escritorio: acercar, alejar, restablecer, pantalla completa y compartir a la vista',
+           all([await pg.locator(f".btn[title='{t}']").is_visible() for t in ('Acercar', 'Alejar', 'Restablecer', 'Pantalla completa', 'Compartir')]))
+        await pg.click(".btn[title='Acercar']"); await pg.wait_for_timeout(300)
+        z = await pg.evaluate('OliviaRevista.estado()')
+        await pg.mouse.move(700, 450); await pg.mouse.down(); await pg.mouse.move(560, 380, steps=6); await pg.mouse.up(); await pg.wait_for_timeout(300)
+        ok('escritorio: ampliado, arrastrar mueve la página sin pasarla',
+           'translate(' in await pg.evaluate("document.querySelector('.marco').style.transform") and (await pg.evaluate('OliviaRevista.estado()'))['paginas'] == z['paginas'])
+        ok('escritorio: la etiqueta muestra el tamaño', (await pg.locator('.lb-zoom').text_content()).strip() == '135%')
+        await pg.keyboard.press('0'); await pg.wait_for_timeout(300)
+        ok('escritorio: la tecla 0 restablece', (await pg.evaluate('OliviaRevista.estado()'))['zoom'] == 1)
         ok('escritorio: busca sin importar tildes', await pg.evaluate("OliviaRevista.buscar('bogota')") > 10)
         await pg.click(".btn[title='Compartir']"); await pg.wait_for_timeout(400)
         hrefs = await pg.eval_on_selector_all('.red', 'els => els.map(e => e.href || e.textContent)')
@@ -276,19 +315,46 @@ async def navegador():
         for i in range(1, 11):
             await cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': 330 - 22 * i, 'y': 420}]}); await pg.wait_for_timeout(16)
         sigue = await pg.evaluate("document.querySelector('.hoja-una.actual').style.transform")
+        debajo = await pg.locator('.hoja-una.debajo').count()
         await pg.screenshot(path=os.path.join(SHOTS, 'b_celular_deslizando.png'))
         await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(600)
-        ok('celular: la página sigue al dedo', 'translateX(-' in sigue, sigue)
+        ok('celular: la hoja se voltea siguiendo al dedo (3D)', 'rotateY(-' in sigue and debajo == 1, sigue)
         ok('celular: deslizar pasa a la página 2', (await pg.evaluate('OliviaRevista.estado()'))['paginas'] == [1])
-        await pg.touchscreen.tap(370, 420); await pg.wait_for_timeout(500)
+        await pg.touchscreen.tap(370, 420); await pg.wait_for_timeout(900)
         ok('celular: tocar el borde derecho pasa de página', (await pg.evaluate('OliviaRevista.estado()'))['paginas'] == [2])
         await pg.touchscreen.tap(195, 420); await pg.wait_for_timeout(120); await pg.touchscreen.tap(195, 420); await pg.wait_for_timeout(400)
-        ok('celular: tocar dos veces abre la lupa', await pg.evaluate("document.querySelector('.lupa').classList.contains('abierta')"))
-        await pg.click('.lupa .cerrar'); await pg.wait_for_timeout(300)
+        ok('celular: tocar dos veces amplía', (await pg.evaluate('OliviaRevista.estado()'))['zoom'] > 1.5)
+        await pg.click(".btn[title='Restablecer']"); await pg.wait_for_timeout(350)
+        ok('celular: restablecer vuelve al 100 %', (await pg.evaluate('OliviaRevista.estado()'))['zoom'] == 1)
+        ok('celular: acercar, alejar, restablecer y compartir a la vista',
+           all([await pg.locator(f".btn[title='{t}']").is_visible() for t in ('Acercar', 'Alejar', 'Restablecer', 'Compartir')]))
+        await pg.click(".btn[title='Acercar']"); await pg.wait_for_timeout(350)
+        ok('celular: el botón Acercar amplía', (await pg.evaluate('OliviaRevista.estado()'))['zoom'] > 1.2)
+        await pg.touchscreen.tap(370, 420); await pg.wait_for_timeout(500)
+        ok('celular: ampliado, un toque no pasa de página', (await pg.evaluate('OliviaRevista.estado()'))['paginas'] == [2])
+        await pg.wait_for_timeout(400)
+        ok('celular: un toque esconde las barras para leer', await pg.evaluate("document.getElementById('revista').classList.contains('inmersivo')"))
+        await pg.evaluate("document.getElementById('revista').classList.remove('inmersivo')"); await pg.wait_for_timeout(400)
+        await pg.click(".btn[title='Restablecer']"); await pg.wait_for_timeout(350)
         ok('celular: los botones van en «Más opciones»', await pg.locator(".btn[title='Buscar']").is_hidden() and await pg.locator(".btn[title='Más opciones']").is_visible())
         await pg.screenshot(path=os.path.join(SHOTS, 'b_celular.png'))
         await ctx.close()
 
+        # teléfono acostado: sigue en una página y esconde el título
+        ctx = await b.new_context(viewport={'width': 915, 'height': 412}, device_scale_factor=2.6, is_mobile=True, has_touch=True,
+                                  user_agent='Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36')
+        pg = await ctx.new_page(); await pg.goto(BASE); await pg.wait_for_timeout(1200)
+        e = await pg.evaluate('OliviaRevista.estado()')
+        ok('teléfono acostado: sigue una página a la vez', e['modo'] == 'una' and e['telefono'], str(e))
+        ok('teléfono acostado: el título se esconde para dar espacio', await pg.locator('.titulo').is_hidden())
+        await ctx.close()
+        # tablet horizontal: revista abierta
+        ctx = await b.new_context(viewport={'width': 1180, 'height': 820}, device_scale_factor=2, is_mobile=True, has_touch=True,
+                                  user_agent='Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148')
+        pg = await ctx.new_page(); await pg.goto(BASE); await pg.wait_for_timeout(1200)
+        e = await pg.evaluate('OliviaRevista.estado()')
+        ok('tablet horizontal: revista abierta', e['modo'] == 'doble' and not e['telefono'], str(e))
+        await ctx.close()
         ctx = await b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
         await ctx.add_init_script("Object.defineProperty(navigator,'connection',{value:{effectiveType:'3g',saveData:false,addEventListener(){}}})")
         pg = await ctx.new_page(); await pg.goto(BASE); await pg.wait_for_timeout(1200)
@@ -300,6 +366,19 @@ async def navegador():
         ok('ahorro de datos en computador: también ligera', (await pg.evaluate('OliviaRevista.estado()'))['version'] == 'ligera')
         await ctx.close()
 
+        # color negro y título largo (el caso de tesuto.dev)
+        for oscuro in (False, True):
+            ctx = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=3, is_mobile=True, has_touch=True,
+                                      color_scheme='dark' if oscuro else 'light')
+            pg = await ctx.new_page(); pg.on('pageerror', lambda e: errores.append(str(e)))
+            await pg.goto(BASE_NEGRO); await pg.wait_for_timeout(1200)
+            fondo = await pg.evaluate("getComputedStyle(document.querySelector('.btn.principal')).backgroundColor")
+            barra = await pg.evaluate("getComputedStyle(document.querySelector('.barra')).backgroundColor")
+            ok(f'color negro en tema {"oscuro" if oscuro else "claro"}: Compartir se distingue de la barra', fondo != barra and fondo != 'rgb(0, 0, 0)' if oscuro else fondo == 'rgb(0, 0, 0)', fondo)
+            h = await pg.evaluate("document.querySelector('.titulo').getBoundingClientRect().height")
+            ok(f'título largo en celular: máximo 2 líneas', h < 40, str(h))
+            await pg.screenshot(path=os.path.join(SHOTS, f'b_negro_{"oscuro" if oscuro else "claro"}.png'))
+            await ctx.close()
         ctx = await b.new_context(viewport={'width': 1280, 'height': 800})
         pg = await ctx.new_page(); pg.on('pageerror', lambda e: errores.append(str(e)))
         unico = [f for f in os.listdir(os.path.join(CARPETA_UI, 'revista-prueba')) if f.endswith('(un solo archivo).html')][0]
