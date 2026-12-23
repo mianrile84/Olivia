@@ -25,7 +25,7 @@ Funciona sola o como complemento de **Corto Suite**: si la suite está instalada
 flotante. Su personaje es Olivia, una gata tuxedo kunoichi, con el look de la suite (papel washi, tinta sumi,
 bermellón, oro y cerezo profundo), en modo claro y oscuro.
 
-## Qué hace (versión 2.3)
+## Qué hace (versión 2.4)
 
 | Área | Funciones |
 |---|---|
@@ -36,6 +36,7 @@ bermellón, oro y cerezo profundo), en modo claro y oscuro.
 | **Firmas** | Mis firmas (protegidas con PIN y con la cuenta de Windows), certificado propio, firma digital del documento, ver firmas |
 | **Seguridad** | Contraseña y permisos (AES de 256 bits), quitar metadatos, tachar datos sensibles de verdad |
 | **Escanear** | Escáneres de Windows (probado con el modelo de Canon PIXMA G2160 en simulación), vista previa, áreas, varias páginas, a PDF (sigue en Olivia) o a JPG / PNG / TIFF / BMP |
+| **Revista web** | Exportar como revista para internet: revista abierta con páginas que giran en computador, página por página con el dedo en celular, versiones escritorio / celular / ligera que se eligen solas según pantalla y conexión, buscar, índice, lupa, compartir y descargar configurables; carpeta para el servidor o un solo .html |
 | **Salida** | Imprimir, guardar como PDF/A para archivo |
 | **Suite** | Una sola ventana, registro para la barra de Corto Suite, «Abrir con» |
 
@@ -49,6 +50,8 @@ firmas.py            Mis firmas, PIN, certificado propio y firma digital (pyHank
 escaner.py           Escanear por WIA de Windows, tratamiento de imagen, PDF e imágenes
 conversor.py         Word y Excel a PDF (Office, LibreOffice o conversor integrado)
 compresor.py         Reducción de peso
+revista.py           Revista web: páginas en tres calidades, texto, enlaces y el paquete para publicar
+assets/revista/      El visor de la revista (HTML, CSS y JavaScript hechos a mano, sin librerías)
 assets/              Ilustraciones de Olivia, logo, tipografías y datos del OCR
 instalador/          Instalador de Windows (NSIS) e imágenes de la barra de Corto Suite
 pruebas/             Baterías de pruebas automáticas
@@ -64,7 +67,7 @@ En Windows 10 u 11 de 64 bits, con Python 3.12:
 1. Instalar lo necesario (versiones con las que se probó): `pip install -r requirements.txt`
 2. Probar sin compilar: `python olivia_pdf.py`
 3. Armar el programa: `pyinstaller --noconfirm --clean "Olivia PDF.spec"` → queda en `dist\Olivia PDF.exe`
-4. Armar el instalador (NSIS 3): `makensis instalador\olivia.nsi` → `Instalar Olivia 2.3.exe`
+4. Armar el instalador (NSIS 3): `makensis instalador\olivia.nsi` → `Instalar Olivia 2.4.exe`
 
 Los ejecutables no se guardan en el repositorio (pesan mucho). GitHub los arma solo con cada cambio
 (ver `.github/workflows/compilar.yml`). Al publicar una versión con una etiqueta `v…`, los sube a Releases en `.zip`.

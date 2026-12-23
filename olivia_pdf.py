@@ -35,6 +35,8 @@ import pymupdf
 import herramientas
 import firmas
 import escaner
+import revista
+import json
 import time
 import datetime
 import conversor
@@ -42,7 +44,7 @@ import compresor
 from compresor import compress_bytes, NIVELES, NOMBRES, DESCRIPCIONES, human_size
 from conversor import CONVERTIBLE, WORD_EXT, convert_to_pdf, convert_batch, scan_folder
 from PySide6.QtCore import (QEvent, QThread, QItemSelectionModel, QPropertyAnimation, QVariantAnimation, QEasingCurve, QPoint, QElapsedTimer, Qt, QSize, QTimer, QRectF, QPointF, QByteArray, Signal, QMimeData,
-                            QUrl, QRect)
+                            QUrl, QRect, QSettings)
 from PySide6.QtGui import (QAction, QColor, QFont, QIcon, QImage, QKeySequence, QPainter,
                            QPalette, QPen, QPixmap, QShortcut, QDrag, QLinearGradient,
                            QPainterPath, QPolygonF, QBrush)
@@ -56,7 +58,7 @@ from PySide6.QtWidgets import (QGraphicsOpacityEffect, QGraphicsDropShadowEffect
     QGridLayout, QTextEdit)
 
 APP_NAME = "Olivia"
-APP_VERSION = "2.3"
+APP_VERSION = "2.4"
 __autor__ = "Miguel Ángel Rincón León (MIGUEL CODE · @mianrile) · the empire"
 __huella__ = "ᓚᘏᗢ Olivia · concepto, personaje y dirección: Miguel Rincón · the empire Labs · 2026"
 COMPANY = "the empire"
@@ -133,6 +135,7 @@ _ICON_PATHS = {
     "sign":   '<path d="M3 17c2.5-1 3-6 5-6s1 5 3 5 2.5-4 4-4 1.5 3 3 3"/><path d="M3 21h18"/>',
     "meta":   '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="m9 13 6 6M15 13l-6 6"/>',
     "redact": '<rect x="3" y="9" width="18" height="6" rx="1" fill="currentColor"/><path d="M4 5h9M4 19h12"/>',
+    "magazine": '<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/><path d="M6 9h3M6 12h3M15 9h3M15 12h3" opacity=".5"/>',
     "archive": '<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/>',
     "hand":   '<path d="M5 3.5l13 6.5-5.5 1.5L10 17z"/>',
     "highlight": '<path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>',
@@ -3314,6 +3317,9 @@ class Main21:
                            "Buscar y borrar de verdad nombres, cédulas, correos, teléfonos…")
         self.a_pdfa = mk("Guardar como PDF/A (archivo)…", "archive", self.save_pdfa,
                          "Versión para conservar a largo plazo (PDF/A-2b)")
+        self.a_revista = mk("Exportar como revista web…", "magazine", self.export_magazine,
+                            "Una revista que se pasa página por página, para tu sitio web o para compartir "
+                            "(versiones para computador, celular y conexión lenta)")
 
     def _add_tool_buttons21(self, tb):
         def boton(text, icon, acciones, tip, default=None):
@@ -3359,7 +3365,7 @@ class Main21:
         has = t is not None
         for a in (self.a_crop, self.a_number, self.a_header, self.a_images, self.a_ocr, self.a_edit, self.a_form,
                   self.a_sign, self.a_sec, self.a_meta, self.a_redact, self.a_pdfa, self.a_pages_menu, self.a_sec_menu,
-                  self.a_ver_firmas, self.a_scan_add):
+                  self.a_ver_firmas, self.a_scan_add, self.a_revista):
             a.setEnabled(has)
         self.a_save_signed.setEnabled(bool(has and t.firmas_pendientes))
         self.a_edit.setChecked(bool(has and t.viewer.editing))
@@ -4728,6 +4734,392 @@ class Escaneo23:
                    "Quedaron seleccionadas.")
 
 
+# ---------------------------------------------------------------------------
+# Olivia 2.4 — exportar como revista web (escritorio, celular y versión ligera)
+# ---------------------------------------------------------------------------
+# ᓚᘏᗢ  la revista que se pasa con el dedo · huella de MIGUEL CODE (Miguel Ángel Rincón León · @mianrile)
+class _EstimarRevista(QThread):
+    listo = Signal(int, object)
+
+    def __init__(self, n, data, opc, pdf, parent=None):
+        super().__init__(parent)
+        self.n, self.data, self.opc, self.pdf = n, data, opc, pdf
+
+    def run(self):
+        try:
+            self.listo.emit(self.n, revista.estimar(self.data, self.opc, pdf_descarga=self.pdf))
+        except Exception:  # la estimación es solo una ayuda
+            self.listo.emit(self.n, None)
+
+
+class RevistaDialog(FadeDialog):
+    """Opciones para exportar el documento como revista web."""
+
+    def __init__(self, main, tab, data, pdf_descarga):
+        super().__init__(main)
+        self.tab, self.data, self.pdf_descarga = tab, data, pdf_descarga
+        self.setWindowTitle("Exportar como revista web")
+        self.setMinimumWidth(860)
+        self.logo = None
+        self._hilos, self._n_est = [], 0
+        st = QSettings("the empire", "Olivia")
+        prev = st.value("revista/opciones")
+        try:
+            prev = json.loads(prev) if prev else {}
+        except Exception:
+            prev = {}
+        meta = tab.doc.metadata or {}
+        base = revista.opciones_base(meta.get("title") or tab.base_name().replace("_", " "))
+        for k in ("tema", "acento", "portada_sola", "calidad", "versiones", "botones", "redes", "salida", "credito",
+                  "texto", "autor", "url_publica"):
+            if k in prev:
+                base[k] = prev[k]
+        if not base.get("autor"):
+            base["autor"] = meta.get("author") or ""
+        self.opc = base
+
+        lay = QVBoxLayout(self)
+        lay.setSpacing(8)
+        lay.addWidget(ribbon("Exportar como revista web"))
+        lay.addWidget(_nota("Olivia arma una revista que se pasa página por página: en computador se ve abierta "
+                            "como una revista de verdad y en celular, una página a la vez para pasar con el dedo. "
+                            "Trae una versión para cada pantalla y una ligera para conexiones lentas, y elige sola "
+                            "cuál mostrar."))
+        cols = QHBoxLayout()
+        cols.setSpacing(18)
+        izq, der = QVBoxLayout(), QVBoxLayout()
+        cols.addLayout(izq, 1)
+        cols.addLayout(der, 1)
+        lay.addLayout(cols)
+
+        # --- contenido
+        izq.addWidget(self._subtitulo("Contenido"))
+        g = QGridLayout()
+        self.titulo = QLineEdit(base["titulo"])
+        self.autor = QLineEdit(base["autor"])
+        self.autor.setPlaceholderText("Opcional: quién la publica")
+        self.descripcion = QLineEdit(base.get("descripcion", ""))
+        self.descripcion.setPlaceholderText("Opcional: una línea para cuando se comparta el enlace")
+        self.url = QLineEdit(base.get("url_publica", ""))
+        self.url.setPlaceholderText("Opcional: https://tusitio.com/revista/")
+        g.addWidget(QLabel("Título"), 0, 0)
+        g.addWidget(self.titulo, 0, 1)
+        g.addWidget(QLabel("Autor"), 1, 0)
+        g.addWidget(self.autor, 1, 1)
+        g.addWidget(QLabel("Descripción"), 2, 0)
+        g.addWidget(self.descripcion, 2, 1)
+        g.addWidget(QLabel("Dirección"), 3, 0)
+        g.addWidget(self.url, 3, 1)
+        izq.addLayout(g)
+        izq.addWidget(_nota("La dirección es dónde va a quedar publicada. Con ella, al compartir en WhatsApp o redes "
+                            "sale la portada como vista previa."))
+
+        izq.addWidget(self._subtitulo("Apariencia"))
+        g2 = QGridLayout()
+        self.tema = QComboBox()
+        for k, v in (("auto", "Automático (según el equipo de quien la ve)"), ("claro", "Claro (papel washi)"),
+                     ("oscuro", "Oscuro (tinta sumi)")):
+            self.tema.addItem(v, k)
+        self.tema.setCurrentIndex(max(0, self.tema.findData(base["tema"])))
+        self.btn_color = QPushButton()
+        self.btn_color.clicked.connect(self._elegir_color)
+        self._poner_color(base["acento"])
+        self.btn_logo = QPushButton("Elegir logo…")
+        self.btn_logo.clicked.connect(self._elegir_logo)
+        self.lb_logo = QLabel("Sin logo")
+        self.lb_logo.setObjectName("muted")
+        fila_logo = QHBoxLayout()
+        fila_logo.addWidget(self.btn_logo)
+        fila_logo.addWidget(self.lb_logo, 1)
+        g2.addWidget(QLabel("Tema"), 0, 0)
+        g2.addWidget(self.tema, 0, 1)
+        g2.addWidget(QLabel("Color"), 1, 0)
+        g2.addWidget(self.btn_color, 1, 1)
+        g2.addWidget(QLabel("Logo"), 2, 0)
+        g2.addLayout(fila_logo, 2, 1)
+        izq.addLayout(g2)
+        self.portada = QCheckBox("La portada va sola, como una revista cerrada")
+        self.portada.setChecked(bool(base["portada_sola"]))
+        self.credito = QCheckBox("Mostrar «Hecha con Olivia» abajo")
+        self.credito.setChecked(bool(base["credito"]))
+        self.texto = QCheckBox("Texto buscable y copiable (también ayuda en Google)")
+        self.texto.setChecked(bool(base.get("texto", True)))
+        for w in (self.portada, self.credito, self.texto):
+            izq.addWidget(w)
+        izq.addStretch()
+
+        # --- versiones
+        der.addWidget(self._subtitulo("Versiones"))
+        self.chk_v = {}
+        fila_v = QHBoxLayout()
+        for k, txt in (("escritorio", "Escritorio"), ("movil", "Celular"), ("ligera", "Ligera")):
+            c = QCheckBox(txt)
+            c.setChecked(bool(base["versiones"].get(k, True)))
+            c.toggled.connect(self._estimar_pronto)
+            self.chk_v[k] = c
+            fila_v.addWidget(c)
+        fila_v.addStretch()
+        der.addLayout(fila_v)
+        fila_c = QHBoxLayout()
+        fila_c.addWidget(QLabel("Calidad"))
+        self.calidad = QComboBox()
+        for k in ("alta", "equilibrada", "liviana"):
+            self.calidad.addItem(revista.NOMBRES_CALIDAD[k], k)
+        self.calidad.setCurrentIndex(max(0, self.calidad.findData(base["calidad"])))
+        self.calidad.currentIndexChanged.connect(self._estimar_pronto)
+        fila_c.addWidget(self.calidad, 1)
+        der.addLayout(fila_c)
+        self.lb_peso = QLabel("Calculando el peso…")
+        self.lb_peso.setObjectName("muted")
+        self.lb_peso.setWordWrap(True)
+        self.lb_peso.setTextFormat(Qt.RichText)
+        self.lb_peso.setMinimumHeight(48)
+        der.addWidget(self.lb_peso)
+
+        der.addWidget(self._subtitulo("Botones que verá la gente"))
+        gb = QGridLayout()
+        self.chk_b = {}
+        etiquetas = (("compartir", "Compartir"), ("descargar", "Descargar el PDF"), ("imprimir", "Imprimir"),
+                     ("buscar", "Buscar"), ("indice", "Índice"), ("miniaturas", "Ver todas las páginas"),
+                     ("pantalla_completa", "Pantalla completa"))
+        for i, (k, txt) in enumerate(etiquetas):
+            c = QCheckBox(txt)
+            c.setChecked(bool(base["botones"].get(k, True)))
+            self.chk_b[k] = c
+            gb.addWidget(c, i // 2, i % 2)
+        if not tab.doc.get_toc():
+            self.chk_b["indice"].setToolTip("Este documento no trae índice (marcadores); el botón no aparecerá.")
+        self.chk_b["descargar"].toggled.connect(self._estimar_pronto)
+        der.addLayout(gb)
+        der.addWidget(QLabel("Compartir en"))
+        gr = QGridLayout()
+        self.chk_r = {}
+        nombres_r = {"whatsapp": "WhatsApp", "facebook": "Facebook", "x": "X", "linkedin": "LinkedIn",
+                     "telegram": "Telegram", "correo": "Correo", "copiar": "Copiar enlace"}
+        for i, k in enumerate(revista.REDES):
+            c = QCheckBox(nombres_r[k])
+            c.setChecked(k in base["redes"])
+            self.chk_r[k] = c
+            gr.addWidget(c, i // 4, i % 4)
+        der.addLayout(gr)
+        self.chk_b["compartir"].toggled.connect(lambda on: [c.setEnabled(on) for c in self.chk_r.values()])
+        for c in self.chk_r.values():
+            c.setEnabled(self.chk_b["compartir"].isChecked())
+
+        der.addWidget(self._subtitulo("Cómo entregarla"))
+        self.r_carpeta = QRadioButton("Carpeta para subir a un servidor (recomendada)")
+        self.r_archivo = QRadioButton("Un solo archivo .html (para mandar o abrir sin internet)")
+        self.r_ambas = QRadioButton("Las dos")
+        self._grupo_salida = QButtonGroup(self)
+        for r in (self.r_carpeta, self.r_archivo, self.r_ambas):
+            self._grupo_salida.addButton(r)
+            der.addWidget(r)
+        {"carpeta": self.r_carpeta, "archivo": self.r_archivo, "ambas": self.r_ambas}.get(
+            base["salida"], self.r_carpeta).setChecked(True)
+        der.addStretch()
+
+        self.ok = _botones(self, lay, "Elegir dónde guardar y exportar…")
+        self._t_est = QTimer(self)
+        self._t_est.setSingleShot(True)
+        self._t_est.setInterval(350)
+        self._t_est.timeout.connect(self._estimar)
+        self._estimar_pronto()
+
+    # ---- ayudas
+    def _subtitulo(self, t):
+        lb = QLabel(t)
+        lb.setStyleSheet(f"font-weight:600; color:{PINK_DARK}; margin-top:6px;")
+        return lb
+
+    def _poner_color(self, c):
+        self.acento = c
+        self.btn_color.setText(f"  {c.upper()}  ·  cambiar…")
+        self.btn_color.setStyleSheet(f"QPushButton {{ border-left: 18px solid {c}; text-align:left; padding-left:8px; }}")
+
+    def _elegir_color(self):
+        from PySide6.QtWidgets import QColorDialog
+        c = QColorDialog.getColor(QColor(self.acento), self, "Color de la revista")
+        if c.isValid():
+            self._poner_color(c.name())
+
+    def _elegir_logo(self):
+        path, _ = QFileDialog.getOpenFileName(self, "Elegir el logo", self.parent().last_dir,
+                                              "Imágenes (*.png *.jpg *.jpeg *.svg *.webp)")
+        if path:
+            self.logo = path
+            self.lb_logo.setText(os.path.basename(path))
+            self.btn_logo.setText("Cambiar logo…")
+
+    def _estimar_pronto(self, *_):
+        if not any(c.isChecked() for c in self.chk_v.values()):
+            self.lb_peso.setText("Elige al menos una versión.")
+            self.ok.setEnabled(False)
+            return
+        self.ok.setEnabled(True)
+        self.lb_peso.setText("Calculando el peso…")
+        self._t_est.start()
+
+    def _estimar(self):
+        self._n_est += 1
+        h = _EstimarRevista(self._n_est, self.data, self.opciones(), self.pdf_descarga, self)
+        h.listo.connect(self._mostrar_peso)
+        h.finished.connect(lambda h=h: self._hilos.remove(h) if h in self._hilos else None)
+        self._hilos.append(h)
+        h.start()
+
+    def _mostrar_peso(self, n, est):
+        if n != self._n_est:
+            return
+        if not est:
+            self.lb_peso.setText("")
+            return
+        partes = [f"{revista.NOMBRES_VERSION[v].split(' (')[0]}: {human_size(est[v])}"
+                  for v in revista.VERSIONES if v in est]
+        total = sum(est[v] for v in revista.VERSIONES if v in est) + est["otros"]
+        self.lb_peso.setText("Peso aproximado · " + " · ".join(partes) +
+                             f"<br>En total, la carpeta pesa unos <b>{human_size(total)}</b>. "
+                             "Cada persona descarga solo la versión que le toca.")
+        self.lb_peso.setTextFormat(Qt.RichText)
+
+    def opciones(self):
+        o = dict(self.opc)
+        o.update({
+            "titulo": self.titulo.text().strip() or self.tab.base_name(),
+            "autor": self.autor.text().strip(),
+            "descripcion": self.descripcion.text().strip(),
+            "url_publica": self.url.text().strip(),
+            "tema": self.tema.currentData(),
+            "acento": self.acento,
+            "portada_sola": self.portada.isChecked(),
+            "credito": self.credito.isChecked(),
+            "texto": self.texto.isChecked(),
+            "calidad": self.calidad.currentData(),
+            "versiones": {k: c.isChecked() for k, c in self.chk_v.items()},
+            "botones": {k: c.isChecked() for k, c in self.chk_b.items()},
+            "redes": [k for k, c in self.chk_r.items() if c.isChecked()],
+            "salida": "archivo" if self.r_archivo.isChecked() else "ambas" if self.r_ambas.isChecked() else "carpeta",
+        })
+        return o
+
+    def guardar_preferencias(self):
+        o = self.opciones()
+        guardar = {k: o[k] for k in ("tema", "acento", "portada_sola", "calidad", "versiones", "botones", "redes",
+                                     "salida", "credito", "texto", "autor")}
+        QSettings("the empire", "Olivia").setValue("revista/opciones", json.dumps(guardar, ensure_ascii=False))
+
+    def done(self, r):
+        for h in list(self._hilos):
+            h.wait(3000)
+        super().done(r)
+
+
+class RevistaLista(FadeDialog):
+    """Resumen cuando la revista quedó lista."""
+
+    def __init__(self, main, res, cfg):
+        super().__init__(main)
+        self.res = res
+        self.setWindowTitle("Revista lista")
+        self.setMinimumWidth(700)
+        lay = QVBoxLayout(self)
+        lay.addWidget(ribbon("Tu revista está lista ✦"))
+        fila = QHBoxLayout()
+        gata = QLabel()
+        gata.setPixmap(asset_pixmap("olivia_head.png", 74))
+        fila.addWidget(gata, 0, Qt.AlignTop)
+        pesos = "<br>".join(f"· {revista.NOMBRES_VERSION[v]}: <b>{human_size(res['pesos'][v])}</b>"
+                            for v in res["versiones"])
+        donde = res["carpeta"] or os.path.dirname(res["unico"])
+        txt = QLabel(f"<b>{html_escape(cfg['titulo'])}</b> · {res['paginas']} páginas<br>{pesos}<br><br>"
+                     f"<span style='color:{MUTED}'>Quedó en {html_escape(donde)}</span>")
+        txt.setWordWrap(True)
+        txt.setTextFormat(Qt.RichText)
+        fila.addWidget(txt, 1)
+        lay.addLayout(fila)
+        if res["carpeta"]:
+            lay.addWidget(_nota("Para publicarla, sube la carpeta completa a tu servidor. En ella hay un LEEME con los "
+                                "pasos, y «configuracion.js» para cambiar colores o botones sin volver a exportar."))
+        for a in res.get("avisos", []):
+            lay.addWidget(_nota("⚠ " + a))
+        bb = QHBoxLayout()
+        b1 = QPushButton("Ver en el navegador")
+        b1.setObjectName("primary")
+        b1.clicked.connect(lambda: open_in_system(res["index"] or res["unico"]))
+        bb.addWidget(b1)
+        if res["carpeta"]:
+            b2 = QPushButton("Abrir la carpeta")
+            b2.clicked.connect(lambda: open_in_system(res["carpeta"]))
+            bb.addWidget(b2)
+            b3 = QPushButton("Copiar código para insertar")
+            b3.setToolTip("El código <iframe> para meter la revista dentro de otra página web")
+
+            def copiar():
+                QApplication.clipboard().setText(revista.codigo_insertar(cfg))
+                b3.setText("¡Copiado! ✦")
+            b3.clicked.connect(copiar)
+            bb.addWidget(b3)
+        bb.addStretch()
+        b4 = QPushButton("Cerrar")
+        b4.clicked.connect(self.accept)
+        bb.addWidget(b4)
+        lay.addLayout(bb)
+
+
+def html_escape(t):
+    import html as _h
+    return _h.escape(str(t))
+
+
+class Revista24:
+    """Exportar como revista web desde la ventana principal."""
+
+    def export_magazine(self):
+        t = self.cur
+        if t is None:
+            return
+        if not self.antes_de_guardar(t):
+            return
+        if t.seguridad:
+            ans = QMessageBox.question(
+                self, "Documento con contraseña",
+                "Este documento tiene contraseña, pero la revista web muestra las páginas a cualquiera que tenga "
+                "el enlace. El PDF para descargar sí conserva la contraseña.\n\n¿Seguir?",
+                QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+            if ans != QMessageBox.Yes:
+                return
+        data = t.doc.tobytes(garbage=3, deflate=True)
+        cif = herramientas.opciones_cifrado(t.seguridad)
+        pdf_descarga = t.doc.tobytes(garbage=4, deflate=True, use_objstms=1, **cif) if cif else data
+        d = RevistaDialog(self, t, data, pdf_descarga)
+        if d.exec() != QDialog.Accepted:
+            return
+        opc = d.opciones()
+        d.guardar_preferencias()
+        start = os.path.dirname(t.path) if t.path else self.last_dir
+        carpeta = QFileDialog.getExistingDirectory(self, "¿Dónde guardo la revista?", start)
+        if not carpeta:
+            return
+        slug = revista.nombre_carpeta(opc["titulo"])
+        destino = os.path.join(carpeta, slug)
+        if opc["salida"] in ("carpeta", "ambas") and os.path.exists(os.path.join(destino, "index.html")):
+            ans = QMessageBox.question(self, "Ya existe", f"Ya hay una revista en «{slug}». ¿Reemplazarla?",
+                                       QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+            if ans != QMessageBox.Yes:
+                return
+        logo = d.logo
+        nombre_pdf = t.base_name()
+
+        def trabajo(prog):
+            return revista.exportar(data, carpeta, opc["titulo"], opc, progreso=prog, pdf_descarga=pdf_descarga,
+                                    nombre_pdf=nombre_pdf, logo=logo, version_olivia=APP_VERSION)
+
+        def listo(res):
+            self.last_dir = carpeta
+            cfg = revista.configuracion_publica(opc, None, None)
+            RevistaLista(self, res, cfg).exec()
+        run_task(self, "Olivia está armando tu revista…", trabajo, listo)
+
+
 class PageViewer(Viewer21, QFrame):
     def __init__(self, tab):
         super().__init__()
@@ -6025,6 +6417,19 @@ comentarios, dibujar, poner recuadros o texto nuevo, corregir una línea de text
 no solo los tapa.</li>
 <li><b>Guardar ▸ Guardar como PDF/A:</b> la versión para conservar documentos a largo plazo.</li>
 </ul>
+<h3 style="color:{PINK_DARK}">Revista web (2.4)</h3>
+<ul>
+<li><b>Convertir ▸ Exportar como revista web</b> (también en Guardar ▸): convierte el documento en una revista para
+internet. En computador se ve abierta, con las páginas que giran; en celular, una página a la vez para pasar con el
+dedo, tocar dos veces para ampliar y pellizcar.</li>
+<li>Olivia prepara tres versiones (<i>escritorio</i>, <i>celular</i> y <i>ligera</i> para conexiones lentas) y la
+revista elige sola cuál mostrar según la pantalla y la conexión. Quien la ve puede cambiarla en Ajustes.</li>
+<li>Tú decides qué botones tiene: compartir (WhatsApp, Facebook, X, LinkedIn, Telegram, correo, copiar enlace),
+descargar el PDF, imprimir, buscar, índice, ver todas las páginas y pantalla completa. También título, color, tema
+y logo.</li>
+<li>Se entrega como <b>carpeta</b> para subir a tu servidor (con LEEME, código para insertar en otra página y
+«configuracion.js» para cambiar cosas sin volver a exportar) o como <b>un solo archivo .html</b>.</li>
+</ul>
 <h3 style="color:{PINK_DARK}">Escanear (2.3)</h3>
 <ul>
 <li><b>Escanear</b> (botón de la barra, Ctrl+Mayús+D, o en la pantalla de inicio): elige escáner, color, resolución,
@@ -6174,7 +6579,7 @@ QTextEdit:focus {{ border-color: {PINK}; }}
 
 
 # ᓚᘏᗢ  la ventana de Olivia · huella de MIGUEL CODE (Miguel Ángel Rincón León · @mianrile)
-class MainWindow(Escaneo23, Firmas22, Main21, QMainWindow):
+class MainWindow(Revista24, Escaneo23, Firmas22, Main21, QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle(APP_NAME)
@@ -6306,6 +6711,8 @@ class MainWindow(Escaneo23, Firmas22, Main21, QMainWindow):
         conv_menu.addAction(self.a_compress)
         conv_menu.addAction(self.a_images)
         conv_menu.addAction(self.a_ocr)
+        conv_menu.addSeparator()
+        conv_menu.addAction(self.a_revista)
         conv_btn.setMenu(conv_menu)
         conv_btn.setPopupMode(QToolButton.MenuButtonPopup)
         tb.addWidget(conv_btn)
@@ -6318,6 +6725,7 @@ class MainWindow(Escaneo23, Firmas22, Main21, QMainWindow):
         save_menu.addSeparator()
         save_menu.addAction(self.a_reduce)
         save_menu.addAction(self.a_pdfa)
+        save_menu.addAction(self.a_revista)
         save_menu.addAction(self.a_save_signed)
         save_btn.setMenu(save_menu)
         save_btn.setPopupMode(QToolButton.MenuButtonPopup)
@@ -7543,6 +7951,16 @@ def main():
                         fs_ += escaner.guardar_imagenes([(im_, 150), (im_, 150)], os.path.join(dsal, "e." + fx), fx)
                     del os.environ["OLIVIA_ESCANER_PRUEBA"]
                     info += f" [escanear simulado: pdf {pdf_[0].rect.width:.0f}x{pdf_[0].rect.height:.0f} pt, imágenes {len(fs_)}]"
+                    # 2.4 revista web
+                    dre = os.path.join(TEMP_DIR, "revista_prueba")
+                    ore = revista.opciones_base("Revista de prueba")
+                    ore["salida"] = "ambas"
+                    rre = revista.exportar(t.doc.tobytes(), dre, "Revista de prueba", ore, pdf_descarga=t.doc.tobytes(),
+                                           version_olivia=APP_VERSION)
+                    nimg = sum(len(os.listdir(os.path.join(rre["carpeta"], "paginas", v))) for v in rre["versiones"])
+                    info += (f" [revista: {rre['paginas']} págs, {nimg} imágenes webp, "
+                             f"visor {os.path.getsize(os.path.join(rre['carpeta'], 'visor', 'revista.js'))} b, "
+                             f"único {os.path.getsize(rre['unico']) // 1024} KB]")
                 except Exception as ex7:
                     import traceback
                     info += f" [2.1 ERROR {ex7!r} {traceback.format_exc()[-300:]}]"

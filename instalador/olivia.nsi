@@ -19,12 +19,12 @@ Unicode true
 !define APPNAME "Olivia"
 !define APPFULL "Olivia PDF"
 !define COMPANY "the empire"
-!define VERSION "2.3.0"
+!define VERSION "2.4.0"
 !define EXE "Olivia PDF.exe"
 !define REGKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\OliviaPDF"
 
 Name "${APPNAME} ${VERSION}"
-OutFile "..\Instalar Olivia 2.3.exe"
+OutFile "..\Instalar Olivia 2.4.exe"
 InstallDir "$PROGRAMFILES64\the empire\Olivia"
 InstallDirRegKey HKLM "Software\the empire\Olivia" "Ruta"
 RequestExecutionLevel admin
@@ -47,7 +47,7 @@ VIAddVersionKey "LegalCopyright" "© 2026 Miguel Rincón y the empire. Código a
 !define MUI_HEADERIMAGE_BITMAP "header.bmp"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "Bienvenido a Olivia"
-!define MUI_WELCOMEPAGE_TEXT "Olivia organiza las páginas de tus PDF: quita, pon, ordena, saca páginas a un PDF aparte, convierte Word y Excel, reduce el peso e imprime.$\r$\n$\r$\nEs un complemento de Corto Suite: funciona por su cuenta y, si tienes la suite, aparece en su barra flotante.$\r$\n$\r$\nUn producto de the empire · concepto: Miguel Rincón · desarrollo: the empire Labs."
+!define MUI_WELCOMEPAGE_TEXT "Olivia organiza las páginas de tus PDF: quita, pon, ordena, saca páginas a un PDF aparte, convierte Word y Excel, reduce el peso, imprime, firma, escanea y convierte tus PDF en revistas web.$\r$\n$\r$\nEs un complemento de Corto Suite: funciona por su cuenta y, si tienes la suite, aparece en su barra flotante.$\r$\n$\r$\nUn producto de the empire · concepto: Miguel Rincón · desarrollo: the empire Labs."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${EXE}"
 !define MUI_FINISHPAGE_RUN_TEXT "Abrir Olivia ahora"
 
