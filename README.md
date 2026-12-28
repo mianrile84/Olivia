@@ -10,7 +10,9 @@ Complemento independiente de Corto Suite · un producto de the empire</p>
 > **Código abierto.** El código está bajo AGPL-3.0; el personaje y las ilustraciones, bajo CC BY 4.0
 > (libres, mencionando al autor). Ver [LICENCIA.md](LICENCIA.md).
 >
-> **Descargar:** la última versión está en [Releases](../../releases), dentro de un `.zip`.
+> **Descargar para Windows:** [Instalar-Olivia-Windows.exe](https://github.com/mianrile84/Olivia/releases/latest/download/Instalar-Olivia-Windows.exe)
+> (siempre la última versión). También están el `.zip` del instalador y la versión portable en [Releases](../../releases).
+> macOS, iOS y más plataformas: próximamente.
 
 ---
 
@@ -83,11 +85,17 @@ Al instalarse, Olivia se registra en
 `C:\ProgramData\the empire\Corto Suite\complementos\olivia.json`, con el ejecutable, el proceso, las imágenes para
 la barra, los tipos de archivo que abre y el orden. Al desinstalarla, ambos se borran.
 
+## Si Windows muestra un aviso al instalar
+
+Mientras la firma de código queda activa, Windows puede mostrar «Windows protegió su PC». Es normal en programas
+nuevos: toca **Más información** y luego **Ejecutar de todas formas**. Para comprobar que el archivo es el original,
+compara su huella con la de `SHA256.txt` (en PowerShell: `Get-FileHash .\Instalar-Olivia-Windows.exe`).
+
 ## Política de firma de código
 
 Los programas de Windows que se publican en Releases se compilan desde este repositorio con GitHub Actions.
 La firma de código es gratuita, la provee [SignPath.io](https://about.signpath.io) y el certificado lo emite
-[SignPath Foundation](https://signpath.org).
+[SignPath Foundation](https://signpath.org). Los detalles están en [FIRMA-DE-CODIGO.md](FIRMA-DE-CODIGO.md).
 
 - **Autor y aprobador de las versiones:** Miguel Ángel Rincón León ([@mianrile84](https://github.com/mianrile84)).
 - **Privacidad:** Olivia no envía información a ninguna parte. No se conecta a internet, no tiene cuentas

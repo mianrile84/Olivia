@@ -45,7 +45,42 @@ jobs:
           New-Item -ItemType Directory -Force salida | Out-Null
           Compress-Archive -Path "Instalar Olivia $short.exe" -DestinationPath "salida/Olivia $short - instalador.zip"
           Compress-Archive -Path "dist/Olivia PDF.exe" -DestinationPath "salida/Olivia $short - portable.zip"
-          Get-ChildItem salida
+          # Copia con nombre fijo: la web enlaza siempre a la última versión con este mismo nombre.
+          New-Item -ItemType Directory -Force descarga | Out-Null
+          Copy-Item "Instalar Olivia $short.exe" "descarga/Instalar-Olivia-Windows.exe"
+          Get-ChildItem salida, descarga
+
+      - name: Subir el instalador para firmar
+        id: sin-firmar
+        uses: actions/upload-artifact@v4
+        with:
+          name: olivia-instalador-sin-firmar
+          path: descarga/Instalar-Olivia-Windows.exe
+
+      # Firma gratuita de SignPath Foundation. Se activa sola cuando el proyecto esté aprobado y existan,
+      # en Settings › Secrets and variables › Actions, el secreto SIGNPATH_API_TOKEN y las variables
+      # SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG y SIGNPATH_POLICY_SLUG. Mientras tanto se omite.
+      - name: Firmar con SignPath (cuando esté aprobado)
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.sin-firmar.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: descarga-firmada
+
+      - name: Usar el instalador firmado si existe
+        shell: pwsh
+        run: |
+          if (Test-Path descarga-firmada/Instalar-Olivia-Windows.exe) {
+            Copy-Item descarga-firmada/Instalar-Olivia-Windows.exe descarga/Instalar-Olivia-Windows.exe -Force
+            "Instalador firmado por SignPath."
+          } else { "Instalador sin firmar (SignPath aún no está activo)." }
+          (Get-FileHash descarga/Instalar-Olivia-Windows.exe -Algorithm SHA256).Hash.ToLower() + "  Instalar-Olivia-Windows.exe" | Out-File -Encoding ascii descarga/SHA256.txt
+          Get-Content descarga/SHA256.txt
 
       - name: Guardar resultado
         uses: actions/upload-artifact@v4
@@ -55,6 +90,7 @@ jobs:
             Instalar Olivia *.exe
             dist/Olivia PDF.exe
             salida/*.zip
+            descarga/*
 
       - name: Publicar versión (si es nueva)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -63,5 +99,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release view "v$env:VERSION" 2>$null
-          if ($LASTEXITCODE -eq 0) { "La versión v$env:VERSION ya está publicada."; exit 0 }
-          gh release create "v$env:VERSION" (Get-ChildItem salida/*.zip).FullName --target $env:GITHUB_SHA --title "Olivia $env:VERSION" --notes-file NOTAS-VERSION.md
+          if ($LASTEXITCODE -eq 0) {
+            # Ya existe: solo se agrega o actualiza el instalador de descarga directa.
+            gh release upload "v$env:VERSION" ((Get-ChildItem descarga/*).FullName) --clobber
+            exit 0
+          }
+          gh release create "v$env:VERSION" ((Get-ChildItem salida/*.zip, descarga/*).FullName) --target $env:GITHUB_SHA --title "Olivia $env:VERSION" --notes-file NOTAS-VERSION.md

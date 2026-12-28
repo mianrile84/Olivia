@@ -1,7 +1,6 @@
 # Componentes de terceros
 
-Olivia usa estos componentes. Cada uno conserva su licencia; si en algún momento Olivia se distribuye fuera de
-las pruebas, hay que revisar y cumplir estas condiciones (en especial la de PyMuPDF).
+Olivia usa estos componentes. Cada uno conserva su licencia, y todas son compatibles con publicar Olivia bajo AGPL-3.0.
 
 | Componente | Para qué | Licencia |
 |---|---|---|
@@ -18,6 +17,4 @@ las pruebas, hay que revisar y cumplir estas condiciones (en especial la de PyMu
 | Zen Kaku Gothic New, Shippori Mincho B1 | Tipografías de la suite | SIL Open Font License 1.1 |
 | Great Vibes, Allura | Letra manuscrita de la firma escrita | SIL Open Font License 1.1 |
 
-**Ojo con PyMuPDF:** su licencia gratuita es AGPL. Mientras Olivia sea privada y de uso interno no hay problema,
-pero si se va a entregar a otras personas hay que elegir entre publicar el código bajo AGPL o comprar la licencia
-comercial a Artifex.
+**Sobre PyMuPDF:** su licencia gratuita es AGPL-3.0. Olivia se publica con el código abierto bajo esa misma licencia, así que cumple sus condiciones sin necesidad de la licencia comercial de Artifex.
