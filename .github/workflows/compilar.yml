@@ -41,13 +41,15 @@ jobs:
         run: |
           $v = (Select-String -Path instalador/olivia.nsi -Pattern '!define VERSION "([^"]+)"').Matches[0].Groups[1].Value
           "VERSION=$v" | Out-File -Append $env:GITHUB_ENV
-          $short = ($v -split '\.')[0..1] -join '.'
+          # El instalador se llama «Instalar Olivia <versión>.exe» (2.4, 2.4.1…): se busca por nombre.
+          $inst = (Get-ChildItem "Instalar Olivia *.exe" | Select-Object -First 1).Name
+          $short = $inst -replace '^Instalar Olivia ', '' -replace '\.exe$', ''
           New-Item -ItemType Directory -Force salida | Out-Null
-          Compress-Archive -Path "Instalar Olivia $short.exe" -DestinationPath "salida/Olivia $short - instalador.zip"
+          Compress-Archive -Path $inst -DestinationPath "salida/Olivia $short - instalador.zip"
           Compress-Archive -Path "dist/Olivia PDF.exe" -DestinationPath "salida/Olivia $short - portable.zip"
           # Copia con nombre fijo: la web enlaza siempre a la última versión con este mismo nombre.
           New-Item -ItemType Directory -Force descarga | Out-Null
-          Copy-Item "Instalar Olivia $short.exe" "descarga/Instalar-Olivia-Windows.exe"
+          Copy-Item $inst "descarga/Instalar-Olivia-Windows.exe"
           Get-ChildItem salida, descarga
 
       - name: Subir el instalador para firmar
