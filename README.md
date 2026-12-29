@@ -25,7 +25,7 @@ Funciona sola o como complemento de **Corto Suite**: si la suite está instalada
 flotante. Su personaje es Olivia, una gata tuxedo kunoichi, con el look de la suite (papel washi, tinta sumi,
 bermellón, oro y cerezo profundo), en modo claro y oscuro.
 
-## Qué hace (versión 2.4)
+## Qué hace (versión 2.4.1)
 
 | Área | Funciones |
 |---|---|
@@ -67,7 +67,7 @@ En Windows 10 u 11 de 64 bits, con Python 3.12:
 1. Instalar lo necesario (versiones con las que se probó): `pip install -r requirements.txt`
 2. Probar sin compilar: `python olivia_pdf.py`
 3. Armar el programa: `pyinstaller --noconfirm --clean "Olivia PDF.spec"` → queda en `dist\Olivia PDF.exe`
-4. Armar el instalador (NSIS 3): `makensis instalador\olivia.nsi` → `Instalar Olivia 2.4.exe`
+4. Armar el instalador (NSIS 3): `makensis instalador\olivia.nsi` → `Instalar Olivia 2.4.1.exe`
 
 Los ejecutables no se guardan en el repositorio (pesan mucho). GitHub los arma solo con cada cambio
 (ver `.github/workflows/compilar.yml`). Al publicar una versión con una etiqueta `v…`, los sube a Releases en `.zip`.
